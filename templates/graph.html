@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识图谱可视化 - 中文食谱知识问答系统</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        .header {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        .header a {
+            color: #4fc3f7;
+            text-decoration: none;
+        }
+        .controls {
+            padding: 20px 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .controls input, .controls select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 14px;
+        }
+        .controls input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        .controls button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        .controls button:hover {
+            transform: scale(1.05);
+        }
+        .stats {
+            padding: 10px 30px;
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+        .stats span {
+            background: rgba(255,255,255,0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        #graph-container {
+            width: 100%;
+            height: calc(100vh - 180px);
+            position: relative;
+        }
+        #graph {
+            width: 100%;
+            height: 100%;
+        }
+        .node {
+            cursor: pointer;
+        }
+        .node circle {
+            stroke-width: 2px;
+        }
+        .node.Food circle {
+            fill: #4fc3f7;
+            stroke: #0288d1;
+        }
+        .node.Cuisine circle {
+            fill: #f06292;
+            stroke: #c2185b;
+        }
+        .node.Ingredient circle {
+            fill: #81c784;
+            stroke: #388e3c;
+        }
+        .node.similar circle {
+            fill: #ffb74d;
+            stroke: #f57c00;
+        }
+        .node text {
+            font-size: 12px;
+            fill: #fff;
+            pointer-events: none;
+        }
+        .link {
+            stroke-opacity: 0.6;
+        }
+        .link.BELONGS_TO {
+            stroke: #f06292;
+            stroke-width: 2px;
+        }
+        .link.CONTAINS {
+            stroke: #81c784;
+            stroke-width: 1.5px;
+        }
+        .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            max-width: 200px;
+        }
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px 0;
+            font-size: 13px;
+        }
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍲 知识图谱可视化</h1>
+        <a href="/">← 返回问答系统</a>
+    </div>
+    
+    <div class="controls">
+        <input type="text" id="search-input" placeholder="搜索菜品名称..." style="width: 200px;">
+        <select id="cuisine-select" style="width: 150px;">
+            <option value="">全部菜系</option>
+        </select>
+        <select id="limit-select" style="width: 100px;">
+            <option value="30">30个节点</option>
+            <option value="50" selected>50个节点</option>
+            <option value="100">100个节点</option>
+            <option value="200">200个节点</option>
+        </select>
+        <button onclick="loadGraph()">加载图谱</button>
+        <button onclick="searchGraph()">搜索</button>
+    </div>
+    
+    <div class="stats">
+        <span id="node-count">节点: 0</span>
+        <span id="edge-count">关系: 0</span>
+    </div>
+    
+    <div id="graph-container">
+        <svg id="graph"></svg>
+        <div class="tooltip" id="tooltip"></div>
+        <div class="loading" id="loading">加载中...</div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #4fc3f7;"></div>
+                <span>菜品 (Food)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f06292;"></div>
+                <span>菜系 (Cuisine)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #81c784;"></div>
+                <span>食材 (Ingredient)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffb74d;"></div>
+                <span>相似菜品</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const width = document.getElementById('graph-container').clientWidth;
+        const height = document.getElementById('graph-container').clientHeight;
+        
+        const svg = d3.select('#graph')
+            .attr('width', width)
+            .attr('height', height);
+        
+        const tooltip = d3.select('#tooltip');
+        const loading = document.getElementById('loading');
+        
+        let simulation = null;
+        let currentData = null;
+        
+        async function loadCuisines() {
+            try {
+                const response = await fetch('/api/cuisines');
+                const data = await response.json();
+                const select = document.getElementById('cuisine-select');
+                data.cuisines.forEach(cuisine => {
+                    const option = document.createElement('option');
+                    option.value = cuisine;
+                    option.textContent = cuisine;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Failed to load cuisines:', error);
+            }
+        }
+        
+        async function loadGraph() {
+            const cuisine = document.getElementById('cuisine-select').value;
+            const limit = document.getElementById('limit-select').value;
+            
+            loading.style.display = 'block';
+            
+            try {
+                let url = `/api/graph?limit=${limit}`;
+                if (cuisine) url += `&cuisine=${encodeURIComponent(cuisine)}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                currentData = data;
+                renderGraph(data);
+            } catch (error) {
+                console.error('Failed to load graph:', error);
+                alert('加载图谱失败: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        async function searchGraph() {
+            const foodName = document.getElementById('search-input').value.trim();
+            if (!foodName) {
+                alert('请输入搜索内容');
+                return;
+            }
+            
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch(`/api/graph/search?food_name=${encodeURIComponent(foodName)}&depth=2`);
+                const data = await response.json();
+                currentData = data;
+                renderGraph(data);
+            } catch (error) {
+                console.error('Failed to search graph:', error);
+                alert('搜索失败: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        function renderGraph(data) {
+            svg.selectAll('*').remove();
+            
+            document.getElementById('node-count').textContent = `节点: ${data.nodes.length}`;
+            document.getElementById('edge-count').textContent = `关系: ${data.edges.length}`;
+            
+            if (data.nodes.length === 0) {
+                svg.append('text')
+                    .attr('x', width / 2)
+                    .attr('y', height / 2)
+                    .attr('text-anchor', 'middle')
+                    .attr('fill', '#fff')
+                    .text('没有找到相关数据');
+                return;
+            }
+            
+            const g = svg.append('g');
+            
+            const zoom = d3.zoom()
+                .scaleExtent([0.1, 4])
+                .on('zoom', (event) => {
+                    g.attr('transform', event.transform);
+                });
+            
+            svg.call(zoom);
+            
+            simulation = d3.forceSimulation(data.nodes)
+                .force('link', d3.forceLink(data.edges).id(d => d.id).distance(100))
+                .force('charge', d3.forceManyBody().strength(-300))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(30));
+            
+            const links = g.append('g')
+                .selectAll('line')
+                .data(data.edges)
+                .enter()
+                .append('line')
+                .attr('class', d => `link ${d.type}`)
+                .attr('stroke', d => d.type === 'BELONGS_TO' ? '#f06292' : '#81c784')
+                .attr('stroke-width', d => d.type === 'BELONGS_TO' ? 2 : 1.5);
+            
+            const nodes = g.append('g')
+                .selectAll('g')
+                .data(data.nodes)
+                .enter()
+                .append('g')
+                .attr('class', d => `node ${d.type}${d.similar ? ' similar' : ''}`)
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended));
+            
+            nodes.append('circle')
+                .attr('r', d => d.type === 'Food' ? 15 : (d.type === 'Cuisine' ? 20 : 12))
+                .attr('fill', d => {
+                    if (d.similar) return '#ffb74d';
+                    if (d.type === 'Food') return '#4fc3f7';
+                    if (d.type === 'Cuisine') return '#f06292';
+                    return '#81c784';
+                });
+            
+            nodes.append('text')
+                .attr('dy', 25)
+                .attr('text-anchor', 'middle')
+                .text(d => d.label.length > 6 ? d.label.substring(0, 6) + '...' : d.label);
+            
+            nodes.on('mouseover', function(event, d) {
+                tooltip.style('opacity', 1)
+                    .html(`<strong>${d.label}</strong><br>类型: ${d.type}${d.cuisine ? '<br>菜系: ' + d.cuisine : ''}`)
+                    .style('left', (event.pageX + 10) + 'px')
+                    .style('top', (event.pageY - 10) + 'px');
+            })
+            .on('mouseout', function() {
+                tooltip.style('opacity', 0);
+            });
+            
+            simulation.on('tick', () => {
+                links
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+                
+                nodes.attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+        }
+        
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+        
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchGraph();
+        });
+        
+        loadCuisines();
+        loadGraph();
+    </script>
+</body>
+</html>

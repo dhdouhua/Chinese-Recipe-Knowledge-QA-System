@@ -1,0 +1,532 @@
+{
+  "summary": {
+    "total_questions": 37,
+    "correct_count": 18,
+    "accuracy": 48.65,
+    "avg_response_time": 0.0113,
+    "min_response_time": 0.0,
+    "max_response_time": 0.1172
+  },
+  "accuracy_by_type": {
+    "cuisine_type": {
+      "accuracy": 70.0,
+      "correct": 7,
+      "total": 10
+    },
+    "main_ingredient": {
+      "accuracy": 12.5,
+      "correct": 1,
+      "total": 8
+    },
+    "cooking_method": {
+      "accuracy": 100.0,
+      "correct": 5,
+      "total": 5
+    },
+    "region": {
+      "accuracy": 40.0,
+      "correct": 2,
+      "total": 5
+    },
+    "recommendation": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 5
+    },
+    "open_qa": {
+      "accuracy": 75.0,
+      "correct": 3,
+      "total": 4
+    }
+  },
+  "response_time_by_type": {
+    "cuisine_type": {
+      "avg": 0.0166,
+      "min": 0.0,
+      "max": 0.1172
+    },
+    "main_ingredient": {
+      "avg": 0.0057,
+      "min": 0.0,
+      "max": 0.0218
+    },
+    "cooking_method": {
+      "avg": 0.019,
+      "min": 0.0,
+      "max": 0.0265
+    },
+    "region": {
+      "avg": 0.0003,
+      "min": 0.0,
+      "max": 0.0016
+    },
+    "recommendation": {
+      "avg": 0.0043,
+      "min": 0.0,
+      "max": 0.0215
+    },
+    "open_qa": {
+      "avg": 0.022,
+      "min": 0.0189,
+      "max": 0.0236
+    }
+  },
+  "source_distribution": {
+    "vector_search": 14,
+    "knowledge_graph": 9,
+    "none": 9,
+    "database": 1,
+    "recommendation": 4
+  },
+  "confidence_stats": {
+    "avg": 0.3511,
+    "min": 0.0,
+    "max": 0.9
+  },
+  "detailed_results": [
+    {
+      "question": "红烧肉属于哪个菜系?",
+      "predicted_answer": "根据相似度检索，这道菜可能是馕，属于新疆菜。",
+      "expected_answer": "苏菜",
+      "question_type": "cuisine_type",
+      "is_correct": false,
+      "confidence": 0.1202,
+      "response_time": 0.1172,
+      "source": "vector_search",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "宫保鸡丁属于什么菜系?",
+      "predicted_answer": "宫保鸡丁属于川菜菜系。",
+      "expected_answer": "川菜",
+      "question_type": "cuisine_type",
+      "is_correct": true,
+      "confidence": 0.9,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "cuisine_match",
+      "error": null
+    },
+    {
+      "question": "水煮鱼是哪个菜系的?",
+      "predicted_answer": "水煮鱼属于川菜菜系。",
+      "expected_answer": "川菜",
+      "question_type": "cuisine_type",
+      "is_correct": true,
+      "confidence": 0.9,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "cuisine_match",
+      "error": null
+    },
+    {
+      "question": "东坡肉属于哪个菜系?",
+      "predicted_answer": "东坡肉属于浙菜菜系。",
+      "expected_answer": "浙菜",
+      "question_type": "cuisine_type",
+      "is_correct": true,
+      "confidence": 0.9,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "cuisine_match",
+      "error": null
+    },
+    {
+      "question": "麻婆豆腐是什么菜系?",
+      "predicted_answer": "麻婆豆腐属于川菜菜系。",
+      "expected_answer": "川菜",
+      "question_type": "cuisine_type",
+      "is_correct": true,
+      "confidence": 0.9,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "cuisine_match",
+      "error": null
+    },
+    {
+      "question": "鱼香肉丝属于哪个菜系?",
+      "predicted_answer": "鱼香肉丝属于川菜菜系。",
+      "expected_answer": "川菜",
+      "question_type": "cuisine_type",
+      "is_correct": true,
+      "confidence": 0.9,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "cuisine_match",
+      "error": null
+    },
+    {
+      "question": "回锅肉是什么菜系?",
+      "predicted_answer": "回锅肉属于川菜菜系。",
+      "expected_answer": "川菜",
+      "question_type": "cuisine_type",
+      "is_correct": true,
+      "confidence": 0.9,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "cuisine_match",
+      "error": null
+    },
+    {
+      "question": "糖醋排骨属于哪个菜系?",
+      "predicted_answer": "根据相似度检索，这道菜可能是馕，属于新疆菜。",
+      "expected_answer": "苏菜",
+      "question_type": "cuisine_type",
+      "is_correct": false,
+      "confidence": 0.116,
+      "response_time": 0.0237,
+      "source": "vector_search",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "佛跳墙属于什么菜系?",
+      "predicted_answer": "根据相似度检索，这道菜可能是馕，属于新疆菜。",
+      "expected_answer": "闽菜",
+      "question_type": "cuisine_type",
+      "is_correct": false,
+      "confidence": 0.111,
+      "response_time": 0.0248,
+      "source": "vector_search",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "剁椒鱼头是哪个菜系的?",
+      "predicted_answer": "剁椒鱼头属于湘菜（湖南）菜系。",
+      "expected_answer": "湘菜",
+      "question_type": "cuisine_type",
+      "is_correct": true,
+      "confidence": 0.9,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "cuisine_match",
+      "error": null
+    },
+    {
+      "question": "宫保鸡丁的主要食材是什么?",
+      "predicted_answer": "抱歉，我无法确定相关食材信息。",
+      "expected_answer": "鸡肉",
+      "question_type": "main_ingredient",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0017,
+      "source": "none",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "水煮鱼需要哪些食材?",
+      "predicted_answer": "您的问题可能与馕相关，这是一道新疆菜菜品。其他相关菜品包括：油爆虾, 酸菜鱼, 黑椒牛仔骨, 过油肉拌面。",
+      "expected_answer": "鱼",
+      "question_type": "main_ingredient",
+      "is_correct": true,
+      "confidence": 0.1118,
+      "response_time": 0.0218,
+      "source": "vector_search",
+      "match_type": "ingredient_match",
+      "error": null
+    },
+    {
+      "question": "麻婆豆腐的主料是什么?",
+      "predicted_answer": "抱歉，我无法确定相关食材信息。",
+      "expected_answer": "豆腐",
+      "question_type": "main_ingredient",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0005,
+      "source": "none",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "红烧肉用什么食材?",
+      "predicted_answer": "抱歉，我无法确定相关食材信息。",
+      "expected_answer": "五花肉",
+      "question_type": "main_ingredient",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0,
+      "source": "none",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "鱼香肉丝的主要食材有哪些?",
+      "predicted_answer": "抱歉，我无法确定相关食材信息。",
+      "expected_answer": "猪肉",
+      "question_type": "main_ingredient",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0,
+      "source": "none",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "回锅肉的主料是什么?",
+      "predicted_answer": "抱歉，我无法确定相关食材信息。",
+      "expected_answer": "猪肉",
+      "question_type": "main_ingredient",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0,
+      "source": "none",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "糖醋排骨需要什么食材?",
+      "predicted_answer": "您的问题可能与馕相关，这是一道新疆菜菜品。其他相关菜品包括：酸菜鱼, 黑椒牛仔骨, 油爆虾, 过油肉拌面。",
+      "expected_answer": "排骨",
+      "question_type": "main_ingredient",
+      "is_correct": false,
+      "confidence": 0.1107,
+      "response_time": 0.0218,
+      "source": "vector_search",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "剁椒鱼头的主要食材是什么?",
+      "predicted_answer": "抱歉，我无法确定相关食材信息。",
+      "expected_answer": "鱼头",
+      "question_type": "main_ingredient",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0,
+      "source": "none",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "红烧肉怎么做?",
+      "predicted_answer": "您可能在问馕，这是一道新疆菜菜品。",
+      "expected_answer": "",
+      "question_type": "cooking_method",
+      "is_correct": true,
+      "confidence": 0.0846,
+      "response_time": 0.0247,
+      "source": "vector_search",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "宫保鸡丁如何制作?",
+      "predicted_answer": "您可能在问馕，这是一道新疆菜菜品。",
+      "expected_answer": "",
+      "question_type": "cooking_method",
+      "is_correct": true,
+      "confidence": 0.0813,
+      "response_time": 0.0222,
+      "source": "vector_search",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "水煮鱼的做法是什么?",
+      "predicted_answer": "您可能在问馕，这是一道新疆菜菜品。",
+      "expected_answer": "",
+      "question_type": "cooking_method",
+      "is_correct": true,
+      "confidence": 0.0693,
+      "response_time": 0.0265,
+      "source": "vector_search",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "麻婆豆腐怎么做?",
+      "predicted_answer": "麻婆豆腐是一道川菜菜品，主要食材包括未知。建议查阅详细菜谱了解具体做法。",
+      "expected_answer": "",
+      "question_type": "cooking_method",
+      "is_correct": true,
+      "confidence": 0.7,
+      "response_time": 0.0,
+      "source": "database",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "东坡肉如何做?",
+      "predicted_answer": "您可能在问馕，这是一道新疆菜菜品。",
+      "expected_answer": "",
+      "question_type": "cooking_method",
+      "is_correct": true,
+      "confidence": 0.0721,
+      "response_time": 0.0217,
+      "source": "vector_search",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "红烧肉是哪个地方的菜?",
+      "predicted_answer": "抱歉，我无法确定这道菜的地区信息。",
+      "expected_answer": "",
+      "question_type": "region",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0016,
+      "source": "none",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "宫保鸡丁是哪里的特色菜?",
+      "predicted_answer": "宫保鸡丁是川菜的特色菜品。",
+      "expected_answer": "",
+      "question_type": "region",
+      "is_correct": true,
+      "confidence": 0.8,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "水煮鱼来自哪个地区?",
+      "predicted_answer": "抱歉，我无法确定这道菜的地区信息。",
+      "expected_answer": "",
+      "question_type": "region",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0,
+      "source": "none",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "东坡肉是哪里的名菜?",
+      "predicted_answer": "东坡肉是浙菜的特色菜品。",
+      "expected_answer": "",
+      "question_type": "region",
+      "is_correct": true,
+      "confidence": 0.8,
+      "response_time": 0.0,
+      "source": "knowledge_graph",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "佛跳墙是哪个地方的菜?",
+      "predicted_answer": "抱歉，我无法确定这道菜的地区信息。",
+      "expected_answer": "",
+      "question_type": "region",
+      "is_correct": false,
+      "confidence": 0.0,
+      "response_time": 0.0,
+      "source": "none",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "推荐一些川菜",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "expected_answer": "川菜",
+      "question_type": "recommendation",
+      "is_correct": false,
+      "confidence": 0.75,
+      "response_time": 0.0,
+      "source": "recommendation",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "推荐适合健康饮食的菜品",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "expected_answer": "粤菜",
+      "question_type": "recommendation",
+      "is_correct": false,
+      "confidence": 0.75,
+      "response_time": 0.0,
+      "source": "recommendation",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "有什么好吃的湘菜?",
+      "predicted_answer": "您的问题可能与馕相关，这是一道新疆菜菜品。其他相关菜品包括：酸菜鱼, 油爆虾, 丁丁炒面, 黑椒牛仔骨。",
+      "expected_answer": "湘菜",
+      "question_type": "recommendation",
+      "is_correct": false,
+      "confidence": 0.0998,
+      "response_time": 0.0215,
+      "source": "vector_search",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "推荐一些辣味菜品",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "expected_answer": "川菜",
+      "question_type": "recommendation",
+      "is_correct": false,
+      "confidence": 0.75,
+      "response_time": 0.0,
+      "source": "recommendation",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "有什么清淡的菜推荐?",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "expected_answer": "粤菜",
+      "question_type": "recommendation",
+      "is_correct": false,
+      "confidence": 0.75,
+      "response_time": 0.0,
+      "source": "recommendation",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "有什么好吃的?",
+      "predicted_answer": "您的问题可能与酸菜鱼相关，这是一道川菜菜品。其他相关菜品包括：馕, 油爆虾, 丁丁炒面, 客家酿豆腐。",
+      "expected_answer": "",
+      "question_type": "open_qa",
+      "is_correct": true,
+      "confidence": 0.0941,
+      "response_time": 0.0233,
+      "source": "vector_search",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "今天吃什么?",
+      "predicted_answer": "您的问题可能与酸菜鱼相关，这是一道川菜菜品。其他相关菜品包括：馕, 黑椒牛仔骨, 油爆虾, 丁丁炒面。",
+      "expected_answer": "",
+      "question_type": "open_qa",
+      "is_correct": true,
+      "confidence": 0.0998,
+      "response_time": 0.0236,
+      "source": "vector_search",
+      "match_type": "no_expected",
+      "error": null
+    },
+    {
+      "question": "介绍一下川菜",
+      "predicted_answer": "您的问题可能与馕相关，这是一道新疆菜菜品。其他相关菜品包括：酸菜鱼, 黑椒牛仔骨, 无锡小笼包, 过油肉拌面。",
+      "expected_answer": "川菜",
+      "question_type": "open_qa",
+      "is_correct": false,
+      "confidence": 0.1146,
+      "response_time": 0.0189,
+      "source": "vector_search",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "有什么特色菜?",
+      "predicted_answer": "您的问题可能与酸菜鱼相关，这是一道川菜菜品。其他相关菜品包括：馕, 油爆虾, 丁丁炒面, 黑椒牛仔骨。",
+      "expected_answer": "",
+      "question_type": "open_qa",
+      "is_correct": true,
+      "confidence": 0.105,
+      "response_time": 0.022,
+      "source": "vector_search",
+      "match_type": "no_expected",
+      "error": null
+    }
+  ]
+}

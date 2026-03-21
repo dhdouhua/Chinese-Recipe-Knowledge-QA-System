@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文食谱知识问答系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        select.form-control {
+            cursor: pointer;
+        }
+        
+        .file-upload {
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .file-upload input {
+            display: none;
+        }
+        
+        .file-upload-icon {
+            font-size: 40px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-text {
+            color: #666;
+        }
+        
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .answer-section {
+            display: none;
+        }
+        
+        .answer-section.show {
+            display: block;
+        }
+        
+        .answer-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+        
+        .answer-text {
+            font-size: 1.2em;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .answer-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .meta-item {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+        
+        .related-foods {
+            margin-top: 20px;
+        }
+        
+        .related-foods h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .food-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .food-tag {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .food-tag:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .examples {
+            margin-top: 20px;
+        }
+        
+        .examples h4 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .example-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            border: none;
+        }
+        
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍜 中文食谱知识问答系统</h1>
+            <p>基于CLIP视觉大模型与知识图谱的智能食谱问答</p>
+            <p style="margin-top: 15px;">
+                <a href="/graph" style="color: #fff; background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; text-decoration: none; font-size: 14px;">📊 查看知识图谱</a>
+            </p>
+        </div>
+        
+        <div class="card">
+            <div class="form-group">
+                <label for="question">请输入您的问题</label>
+                <textarea id="question" class="form-control" placeholder="例如：红烧肉属于哪个菜系？或者推荐一些川菜..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="profile">选择您的饮食偏好</label>
+                <select id="profile" class="form-control">
+                    {% for key, profile in user_profiles.items() %}
+                    <option value="{{ key }}">{{ profile.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>上传食物图片（可选）</label>
+                <div class="file-upload" id="fileUpload">
+                    <input type="file" id="imageInput" accept="image/*">
+                    <div class="file-upload-icon">📷</div>
+                    <div class="file-upload-text">点击或拖拽上传图片</div>
+                    <img id="previewImage" class="preview-image" style="display: none;">
+                </div>
+            </div>
+            
+            <div class="examples">
+                <h4>试试这些问题：</h4>
+                <button class="example-btn" onclick="setQuestion('红烧肉属于哪个菜系？')">红烧肉属于哪个菜系？</button>
+                <button class="example-btn" onclick="setQuestion('推荐一些适合健康饮食的菜品')">推荐健康菜品</button>
+                <button class="example-btn" onclick="setQuestion('宫保鸡丁需要哪些食材？')">宫保鸡丁食材</button>
+                <button class="example-btn" onclick="setQuestion('川菜有哪些经典菜品？')">川菜经典菜品</button>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn" id="submitBtn" onclick="submitQuery()">🔍 提问</button>
+                <button class="btn btn-secondary" onclick="clearForm()" style="margin-left: 10px;">清空</button>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在思考中...</p>
+        </div>
+        
+        <div class="answer-section card" id="answerSection">
+            <h3>📝 回答</h3>
+            <div class="answer-card">
+                <div class="answer-text" id="answerText"></div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" id="confidenceFill"></div>
+                </div>
+                <div class="answer-meta">
+                    <span class="meta-item" id="questionType"></span>
+                    <span class="meta-item" id="source"></span>
+                    <span class="meta-item" id="confidence"></span>
+                </div>
+            </div>
+            
+            <div class="related-foods" id="relatedFoodsSection">
+                <h4>相关菜品</h4>
+                <div class="food-tags" id="relatedFoods"></div>
+            </div>
+            
+            <div style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                <strong>推理过程：</strong><span id="reasoning"></span>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 中文食谱知识问答系统 | 基于CLIP与知识图谱技术</p>
+        </div>
+    </div>
+    
+    <script>
+        let selectedFile = null;
+        
+        document.getElementById('fileUpload').addEventListener('click', function() {
+            document.getElementById('imageInput').click();
+        });
+        
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('previewImage');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    document.querySelector('.file-upload-text').textContent = selectedFile.name;
+                };
+                reader.readAsDataURL(selectedFile);
+            }
+        });
+        
+        function setQuestion(text) {
+            document.getElementById('question').value = text;
+        }
+        
+        function clearForm() {
+            document.getElementById('question').value = '';
+            document.getElementById('previewImage').style.display = 'none';
+            document.querySelector('.file-upload-text').textContent = '点击或拖拽上传图片';
+            selectedFile = null;
+            document.getElementById('answerSection').classList.remove('show');
+        }
+        
+        async function submitQuery() {
+            const question = document.getElementById('question').value.trim();
+            const profile = document.getElementById('profile').value;
+            
+            if (!question) {
+                alert('请输入问题');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const answerSection = document.getElementById('answerSection');
+            
+            submitBtn.disabled = true;
+            loading.classList.add('show');
+            answerSection.classList.remove('show');
+            
+            try {
+                let response;
+                
+                if (selectedFile) {
+                    const formData = new FormData();
+                    formData.append('question', question);
+                    formData.append('user_profile', profile);
+                    formData.append('image', selectedFile);
+                    
+                    response = await fetch('/api/query_with_image', {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    response = await fetch('/api/query', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            question: question,
+                            user_profile: profile
+                        })
+                    });
+                }
+                
+                if (!response.ok) {
+                    throw new Error('请求失败');
+                }
+                
+                const data = await response.json();
+                displayAnswer(data);
+                
+            } catch (error) {
+                alert('发生错误: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+        
+        function displayAnswer(data) {
+            document.getElementById('answerText').textContent = data.answer;
+            document.getElementById('questionType').textContent = '问题类型: ' + data.question_type;
+            document.getElementById('source').textContent = '来源: ' + data.source;
+            document.getElementById('confidence').textContent = '置信度: ' + (data.confidence * 100).toFixed(1) + '%';
+            document.getElementById('confidenceFill').style.width = (data.confidence * 100) + '%';
+            document.getElementById('reasoning').textContent = data.reasoning;
+            
+            const relatedFoodsDiv = document.getElementById('relatedFoods');
+            relatedFoodsDiv.innerHTML = '';
+            
+            if (data.related_foods && data.related_foods.length > 0) {
+                document.getElementById('relatedFoodsSection').style.display = 'block';
+                data.related_foods.forEach(food => {
+                    const tag = document.createElement('span');
+                    tag.className = 'food-tag';
+                    tag.textContent = food.food_name || food.name;
+                    tag.onclick = function() {
+                        document.getElementById('question').value = food.food_name || food.name + '属于哪个菜系？';
+                    };
+                    relatedFoodsDiv.appendChild(tag);
+                });
+            } else {
+                document.getElementById('relatedFoodsSection').style.display = 'none';
+            }
+            
+            document.getElementById('answerSection').classList.add('show');
+        }
+        
+        document.getElementById('question').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitQuery();
+            }
+        });
+    </script>
+</body>
+</html>
