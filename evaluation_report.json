@@ -1,11 +1,11 @@
 {
   "summary": {
     "total_questions": 37,
-    "correct_count": 18,
-    "accuracy": 48.65,
-    "avg_response_time": 0.0113,
+    "correct_count": 21,
+    "accuracy": 56.76,
+    "avg_response_time": 0.0274,
     "min_response_time": 0.0,
-    "max_response_time": 0.1172
+    "max_response_time": 0.4774
   },
   "accuracy_by_type": {
     "cuisine_type": {
@@ -14,8 +14,8 @@
       "total": 10
     },
     "main_ingredient": {
-      "accuracy": 12.5,
-      "correct": 1,
+      "accuracy": 37.5,
+      "correct": 3,
       "total": 8
     },
     "cooking_method": {
@@ -24,8 +24,8 @@
       "total": 5
     },
     "region": {
-      "accuracy": 40.0,
-      "correct": 2,
+      "accuracy": 60.0,
+      "correct": 3,
       "total": 5
     },
     "recommendation": {
@@ -41,58 +41,59 @@
   },
   "response_time_by_type": {
     "cuisine_type": {
-      "avg": 0.0166,
-      "min": 0.0,
-      "max": 0.1172
+      "avg": 0.0609,
+      "min": 0.0062,
+      "max": 0.4774
     },
     "main_ingredient": {
-      "avg": 0.0057,
-      "min": 0.0,
-      "max": 0.0218
+      "avg": 0.0279,
+      "min": 0.0015,
+      "max": 0.1396
     },
     "cooking_method": {
-      "avg": 0.019,
-      "min": 0.0,
-      "max": 0.0265
+      "avg": 0.029,
+      "min": 0.0015,
+      "max": 0.0618
     },
     "region": {
-      "avg": 0.0003,
+      "avg": 0.0007,
+      "min": 0.0,
+      "max": 0.0015
+    },
+    "recommendation": {
+      "avg": 0.0006,
       "min": 0.0,
       "max": 0.0016
     },
-    "recommendation": {
-      "avg": 0.0043,
-      "min": 0.0,
-      "max": 0.0215
-    },
     "open_qa": {
-      "avg": 0.022,
-      "min": 0.0189,
-      "max": 0.0236
+      "avg": 0.0073,
+      "min": 0.0,
+      "max": 0.0279
     }
   },
   "source_distribution": {
-    "vector_search": 14,
-    "knowledge_graph": 9,
-    "none": 9,
-    "database": 1,
-    "recommendation": 4
+    "knowledge_graph": 4,
+    "neo4j_knowledge_graph": 8,
+    "vector_search": 5,
+    "none": 7,
+    "integrated_data": 5,
+    "recommendation": 8
   },
   "confidence_stats": {
-    "avg": 0.3511,
+    "avg": 0.5797,
     "min": 0.0,
     "max": 0.9
   },
   "detailed_results": [
     {
       "question": "红烧肉属于哪个菜系?",
-      "predicted_answer": "根据相似度检索，这道菜可能是馕，属于新疆菜。",
+      "predicted_answer": "红烧肉属于家常菜菜系。",
       "expected_answer": "苏菜",
       "question_type": "cuisine_type",
       "is_correct": false,
-      "confidence": 0.1202,
-      "response_time": 0.1172,
-      "source": "vector_search",
+      "confidence": 0.9,
+      "response_time": 0.4774,
+      "source": "knowledge_graph",
       "match_type": "no_match",
       "error": null
     },
@@ -103,8 +104,8 @@
       "question_type": "cuisine_type",
       "is_correct": true,
       "confidence": 0.9,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "response_time": 0.0159,
+      "source": "neo4j_knowledge_graph",
       "match_type": "cuisine_match",
       "error": null
     },
@@ -115,8 +116,8 @@
       "question_type": "cuisine_type",
       "is_correct": true,
       "confidence": 0.9,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "response_time": 0.0076,
+      "source": "neo4j_knowledge_graph",
       "match_type": "cuisine_match",
       "error": null
     },
@@ -127,8 +128,8 @@
       "question_type": "cuisine_type",
       "is_correct": true,
       "confidence": 0.9,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "response_time": 0.0077,
+      "source": "neo4j_knowledge_graph",
       "match_type": "cuisine_match",
       "error": null
     },
@@ -139,8 +140,8 @@
       "question_type": "cuisine_type",
       "is_correct": true,
       "confidence": 0.9,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "response_time": 0.0087,
+      "source": "neo4j_knowledge_graph",
       "match_type": "cuisine_match",
       "error": null
     },
@@ -151,8 +152,8 @@
       "question_type": "cuisine_type",
       "is_correct": true,
       "confidence": 0.9,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "response_time": 0.0062,
+      "source": "neo4j_knowledge_graph",
       "match_type": "cuisine_match",
       "error": null
     },
@@ -163,20 +164,20 @@
       "question_type": "cuisine_type",
       "is_correct": true,
       "confidence": 0.9,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "response_time": 0.0071,
+      "source": "neo4j_knowledge_graph",
       "match_type": "cuisine_match",
       "error": null
     },
     {
       "question": "糖醋排骨属于哪个菜系?",
-      "predicted_answer": "根据相似度检索，这道菜可能是馕，属于新疆菜。",
+      "predicted_answer": "糖醋排骨属于家常菜菜系。",
       "expected_answer": "苏菜",
       "question_type": "cuisine_type",
       "is_correct": false,
-      "confidence": 0.116,
-      "response_time": 0.0237,
-      "source": "vector_search",
+      "confidence": 0.9,
+      "response_time": 0.0082,
+      "source": "knowledge_graph",
       "match_type": "no_match",
       "error": null
     },
@@ -187,7 +188,7 @@
       "question_type": "cuisine_type",
       "is_correct": false,
       "confidence": 0.111,
-      "response_time": 0.0248,
+      "response_time": 0.0576,
       "source": "vector_search",
       "match_type": "no_match",
       "error": null
@@ -199,8 +200,8 @@
       "question_type": "cuisine_type",
       "is_correct": true,
       "confidence": 0.9,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "response_time": 0.0122,
+      "source": "neo4j_knowledge_graph",
       "match_type": "cuisine_match",
       "error": null
     },
@@ -211,20 +212,20 @@
       "question_type": "main_ingredient",
       "is_correct": false,
       "confidence": 0.0,
-      "response_time": 0.0017,
+      "response_time": 0.1396,
       "source": "none",
       "match_type": "no_match",
       "error": null
     },
     {
       "question": "水煮鱼需要哪些食材?",
-      "predicted_answer": "您的问题可能与馕相关，这是一道新疆菜菜品。其他相关菜品包括：油爆虾, 酸菜鱼, 黑椒牛仔骨, 过油肉拌面。",
+      "predicted_answer": "水煮鱼的主要食材包括：鱼。",
       "expected_answer": "鱼",
       "question_type": "main_ingredient",
       "is_correct": true,
-      "confidence": 0.1118,
-      "response_time": 0.0218,
-      "source": "vector_search",
+      "confidence": 0.85,
+      "response_time": 0.0139,
+      "source": "neo4j_knowledge_graph",
       "match_type": "ingredient_match",
       "error": null
     },
@@ -235,7 +236,7 @@
       "question_type": "main_ingredient",
       "is_correct": false,
       "confidence": 0.0,
-      "response_time": 0.0005,
+      "response_time": 0.0161,
       "source": "none",
       "match_type": "no_match",
       "error": null
@@ -247,21 +248,21 @@
       "question_type": "main_ingredient",
       "is_correct": false,
       "confidence": 0.0,
-      "response_time": 0.0,
+      "response_time": 0.0015,
       "source": "none",
       "match_type": "no_match",
       "error": null
     },
     {
       "question": "鱼香肉丝的主要食材有哪些?",
-      "predicted_answer": "抱歉，我无法确定相关食材信息。",
+      "predicted_answer": "鱼香肉丝的主要食材包括：猪肉, 木耳, 冬笋, 2勺油, 水淀粉, 葱花。",
       "expected_answer": "猪肉",
       "question_type": "main_ingredient",
-      "is_correct": false,
-      "confidence": 0.0,
-      "response_time": 0.0,
-      "source": "none",
-      "match_type": "no_match",
+      "is_correct": true,
+      "confidence": 0.85,
+      "response_time": 0.014,
+      "source": "knowledge_graph",
+      "match_type": "ingredient_match",
       "error": null
     },
     {
@@ -271,21 +272,21 @@
       "question_type": "main_ingredient",
       "is_correct": false,
       "confidence": 0.0,
-      "response_time": 0.0,
+      "response_time": 0.0151,
       "source": "none",
       "match_type": "no_match",
       "error": null
     },
     {
       "question": "糖醋排骨需要什么食材?",
-      "predicted_answer": "您的问题可能与馕相关，这是一道新疆菜菜品。其他相关菜品包括：酸菜鱼, 黑椒牛仔骨, 油爆虾, 过油肉拌面。",
+      "predicted_answer": "糖醋排骨的主要食材包括：肋排, 葱段, 5段姜片, 2个干山楂片, 开水, 凉水, 熟白芝麻, l色拉油。",
       "expected_answer": "排骨",
       "question_type": "main_ingredient",
-      "is_correct": false,
-      "confidence": 0.1107,
-      "response_time": 0.0218,
-      "source": "vector_search",
-      "match_type": "no_match",
+      "is_correct": true,
+      "confidence": 0.85,
+      "response_time": 0.0109,
+      "source": "knowledge_graph",
+      "match_type": "ingredient_match",
       "error": null
     },
     {
@@ -295,20 +296,20 @@
       "question_type": "main_ingredient",
       "is_correct": false,
       "confidence": 0.0,
-      "response_time": 0.0,
+      "response_time": 0.0123,
       "source": "none",
       "match_type": "no_match",
       "error": null
     },
     {
       "question": "红烧肉怎么做?",
-      "predicted_answer": "您可能在问馕，这是一道新疆菜菜品。",
+      "predicted_answer": "【红烧肉】\n\n菜系：家常菜\n\n主要食材：带皮五花肉, 2个葱, 1段姜, 3片红腐乳汁, 1个\n\n做法步骤：\n2. 猪肉切3厘米见方的块\n3. 锅放肉反复煸炒\n5. 加葱姜、大料、香叶、干辣椒煸香，加料酒煸炒均匀\n6. 加老抽、生抽煸炒均匀\n7. 加水、糖、腐乳汁大火烧开，小火炖至肉软糯，加盐调味，继续炖5分钟\n8. 大火收汁即可",
       "expected_answer": "",
       "question_type": "cooking_method",
       "is_correct": true,
-      "confidence": 0.0846,
-      "response_time": 0.0247,
-      "source": "vector_search",
+      "confidence": 0.9,
+      "response_time": 0.0015,
+      "source": "integrated_data",
       "match_type": "no_expected",
       "error": null
     },
@@ -319,7 +320,7 @@
       "question_type": "cooking_method",
       "is_correct": true,
       "confidence": 0.0813,
-      "response_time": 0.0222,
+      "response_time": 0.0618,
       "source": "vector_search",
       "match_type": "no_expected",
       "error": null
@@ -331,20 +332,20 @@
       "question_type": "cooking_method",
       "is_correct": true,
       "confidence": 0.0693,
-      "response_time": 0.0265,
+      "response_time": 0.042,
       "source": "vector_search",
       "match_type": "no_expected",
       "error": null
     },
     {
       "question": "麻婆豆腐怎么做?",
-      "predicted_answer": "麻婆豆腐是一道川菜菜品，主要食材包括未知。建议查阅详细菜谱了解具体做法。",
+      "predicted_answer": "【麻婆豆腐】\n\n菜系：川菜\n\n主要食材：豆腐, 麻辣酱, 辣酱\n\n做法步骤：\n1. 把豆腐洗净切丁\n2. 锅里放水放盐\n3. 锅开后把豆腐倒里焯一下\n4. 葱炝锅放麻辣酱煸炒出红油\n5. 再把焯好的豆腐倒里煸炒\n6. 再放一点辣椒酱\n7. 到一点水熬到收汁\n10. 放盐和鸡粉煸炒均匀出锅\n1. 刀鱼富含丰富蛋白质，可以帮助幼儿生长发育 。 2.生病或身体有伤口时，吃鱼..",
       "expected_answer": "",
       "question_type": "cooking_method",
       "is_correct": true,
-      "confidence": 0.7,
-      "response_time": 0.0,
-      "source": "database",
+      "confidence": 0.9,
+      "response_time": 0.0015,
+      "source": "integrated_data",
       "match_type": "no_expected",
       "error": null
     },
@@ -355,32 +356,32 @@
       "question_type": "cooking_method",
       "is_correct": true,
       "confidence": 0.0721,
-      "response_time": 0.0217,
+      "response_time": 0.0381,
       "source": "vector_search",
       "match_type": "no_expected",
       "error": null
     },
     {
       "question": "红烧肉是哪个地方的菜?",
-      "predicted_answer": "抱歉，我无法确定这道菜的地区信息。",
+      "predicted_answer": "红烧肉是全国各地的特色菜品，属于家常菜。",
       "expected_answer": "",
       "question_type": "region",
-      "is_correct": false,
-      "confidence": 0.0,
-      "response_time": 0.0016,
-      "source": "none",
+      "is_correct": true,
+      "confidence": 0.85,
+      "response_time": 0.0005,
+      "source": "integrated_data",
       "match_type": "no_expected",
       "error": null
     },
     {
       "question": "宫保鸡丁是哪里的特色菜?",
-      "predicted_answer": "宫保鸡丁是川菜的特色菜品。",
+      "predicted_answer": "宫保鸡丁是四川、重庆地区的特色菜品，属于川菜。",
       "expected_answer": "",
       "question_type": "region",
       "is_correct": true,
-      "confidence": 0.8,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "confidence": 0.85,
+      "response_time": 0.0015,
+      "source": "integrated_data",
       "match_type": "no_expected",
       "error": null
     },
@@ -398,13 +399,13 @@
     },
     {
       "question": "东坡肉是哪里的名菜?",
-      "predicted_answer": "东坡肉是浙菜的特色菜品。",
+      "predicted_answer": "东坡肉是浙江地区的特色菜品，属于浙菜。",
       "expected_answer": "",
       "question_type": "region",
       "is_correct": true,
-      "confidence": 0.8,
-      "response_time": 0.0,
-      "source": "knowledge_graph",
+      "confidence": 0.85,
+      "response_time": 0.0015,
+      "source": "integrated_data",
       "match_type": "no_expected",
       "error": null
     },
@@ -422,7 +423,7 @@
     },
     {
       "question": "推荐一些川菜",
-      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
       "expected_answer": "川菜",
       "question_type": "recommendation",
       "is_correct": false,
@@ -434,8 +435,20 @@
     },
     {
       "question": "推荐适合健康饮食的菜品",
-      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
       "expected_answer": "粤菜",
+      "question_type": "recommendation",
+      "is_correct": false,
+      "confidence": 0.75,
+      "response_time": 0.0015,
+      "source": "recommendation",
+      "match_type": "no_match",
+      "error": null
+    },
+    {
+      "question": "有什么好吃的湘菜?",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
+      "expected_answer": "湘菜",
       "question_type": "recommendation",
       "is_correct": false,
       "confidence": 0.75,
@@ -445,20 +458,8 @@
       "error": null
     },
     {
-      "question": "有什么好吃的湘菜?",
-      "predicted_answer": "您的问题可能与馕相关，这是一道新疆菜菜品。其他相关菜品包括：酸菜鱼, 油爆虾, 丁丁炒面, 黑椒牛仔骨。",
-      "expected_answer": "湘菜",
-      "question_type": "recommendation",
-      "is_correct": false,
-      "confidence": 0.0998,
-      "response_time": 0.0215,
-      "source": "vector_search",
-      "match_type": "no_match",
-      "error": null
-    },
-    {
       "question": "推荐一些辣味菜品",
-      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
       "expected_answer": "川菜",
       "question_type": "recommendation",
       "is_correct": false,
@@ -470,37 +471,37 @@
     },
     {
       "question": "有什么清淡的菜推荐?",
-      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：枸杞牛尾汤, 杨枝甘露, 潮州牛肉丸, 海棠糕, 油面筋塞肉。",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
       "expected_answer": "粤菜",
       "question_type": "recommendation",
       "is_correct": false,
       "confidence": 0.75,
-      "response_time": 0.0,
+      "response_time": 0.0016,
       "source": "recommendation",
       "match_type": "no_match",
       "error": null
     },
     {
       "question": "有什么好吃的?",
-      "predicted_answer": "您的问题可能与酸菜鱼相关，这是一道川菜菜品。其他相关菜品包括：馕, 油爆虾, 丁丁炒面, 客家酿豆腐。",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
       "expected_answer": "",
       "question_type": "open_qa",
       "is_correct": true,
-      "confidence": 0.0941,
-      "response_time": 0.0233,
-      "source": "vector_search",
+      "confidence": 0.75,
+      "response_time": 0.0,
+      "source": "recommendation",
       "match_type": "no_expected",
       "error": null
     },
     {
       "question": "今天吃什么?",
-      "predicted_answer": "您的问题可能与酸菜鱼相关，这是一道川菜菜品。其他相关菜品包括：馕, 黑椒牛仔骨, 油爆虾, 丁丁炒面。",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
       "expected_answer": "",
       "question_type": "open_qa",
       "is_correct": true,
-      "confidence": 0.0998,
-      "response_time": 0.0236,
-      "source": "vector_search",
+      "confidence": 0.75,
+      "response_time": 0.0015,
+      "source": "recommendation",
       "match_type": "no_expected",
       "error": null
     },
@@ -511,20 +512,20 @@
       "question_type": "open_qa",
       "is_correct": false,
       "confidence": 0.1146,
-      "response_time": 0.0189,
+      "response_time": 0.0279,
       "source": "vector_search",
       "match_type": "no_match",
       "error": null
     },
     {
       "question": "有什么特色菜?",
-      "predicted_answer": "您的问题可能与酸菜鱼相关，这是一道川菜菜品。其他相关菜品包括：馕, 油爆虾, 丁丁炒面, 黑椒牛仔骨。",
+      "predicted_answer": "根据您的偏好（健康饮食者），我推荐以下菜品：梅菜扣肉, 鸡蛋肠粉, 陈皮牛肉丸, 南京烤鸭, 蟹粉狮子头。",
       "expected_answer": "",
       "question_type": "open_qa",
       "is_correct": true,
-      "confidence": 0.105,
-      "response_time": 0.022,
-      "source": "vector_search",
+      "confidence": 0.75,
+      "response_time": 0.0,
+      "source": "recommendation",
       "match_type": "no_expected",
       "error": null
     }

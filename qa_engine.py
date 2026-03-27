@@ -11,6 +11,7 @@ from knowledge_graph import KnowledgeGraph, build_knowledge_graph, build_knowled
 from neo4j_kg import Neo4jKnowledgeGraph
 from clip_extractor import CLIPExtractor
 from vector_search import VectorSearch
+from question_classifier_ml import HybridQuestionClassifier
 
 
 @dataclass
@@ -24,10 +25,15 @@ class AnswerResult:
 
 
 class QuestionClassifier:
-    def __init__(self):
+    def __init__(self, use_ml: bool = True):
         self.type_keywords = config.QUESTION_TYPE_KEYWORDS
+        self.ml_classifier = HybridQuestionClassifier(use_ml=use_ml) if use_ml else None
+        self._use_ml = use_ml
     
     def classify(self, question: str) -> str:
+        if self._use_ml and self.ml_classifier:
+            return self.ml_classifier.classify(question)
+        
         question = question.strip()
         
         for q_type, keywords in self.type_keywords.items():
@@ -38,6 +44,11 @@ class QuestionClassifier:
         return "open_qa"
     
     def extract_food_name(self, question: str) -> Optional[str]:
+        if self.ml_classifier:
+            return self.ml_classifier.extract_food_name(question)
+        return self._extract_food_name_basic(question)
+    
+    def _extract_food_name_basic(self, question: str) -> Optional[str]:
         patterns = [
             r"(.+?)属于",
             r"(.+?)是",
@@ -57,6 +68,11 @@ class QuestionClassifier:
         return None
     
     def extract_ingredient(self, question: str) -> Optional[str]:
+        if self.ml_classifier:
+            return self.ml_classifier.extract_ingredient(question)
+        return self._extract_ingredient_basic(question)
+    
+    def _extract_ingredient_basic(self, question: str) -> Optional[str]:
         patterns = [
             r"含有(.+?)",
             r"包含(.+?)",
@@ -73,24 +89,29 @@ class QuestionClassifier:
 
 
 class QAEngine:
-    def __init__(self, use_cache: bool = True, use_neo4j: bool = True):
+    def __init__(self, use_cache: bool = True, use_neo4j: bool = True, use_ml_classifier: bool = True):
         self.integrated_data: List[Dict] = []
         self.foods_dict: Dict[str, Dict] = {}
         
         integrated_file = Path("integrated_data/foods_integrated.json")
+        
+        self.neo4j_kg = None
+        self.kg = None
+        
+        if use_neo4j:
+            self._init_neo4j(integrated_file)
+        
         if integrated_file.exists():
             self._load_integrated_data(integrated_file)
-            self.kg = build_knowledge_graph_from_integrated(str(integrated_file))
+            if not self.neo4j_kg:
+                self.kg = build_knowledge_graph_from_integrated(str(integrated_file))
         else:
             self.data_processor = DataProcessor()
             self.foods = self.data_processor.load_all_data()
-            self.kg = build_knowledge_graph(self.foods)
+            if not self.neo4j_kg:
+                self.kg = build_knowledge_graph(self.foods)
         
-        self.neo4j_kg = None
-        if use_neo4j:
-            self._init_neo4j()
-        
-        self.classifier = QuestionClassifier()
+        self.classifier = QuestionClassifier(use_ml=use_ml_classifier)
         
         self.clip = CLIPExtractor()
         self.vector_search = VectorSearch()
@@ -110,17 +131,23 @@ class QAEngine:
         print(f"Loaded {len(self.integrated_data)} foods from integrated data")
     
     def get_food_by_name(self, name: str) -> Optional[Dict]:
+        if self.neo4j_kg:
+            return self.neo4j_kg.get_food_full_info(name)
         return self.foods_dict.get(name)
     
-    def _init_neo4j(self):
+    def _init_neo4j(self, integrated_file: Path):
         try:
             self.neo4j_kg = Neo4jKnowledgeGraph()
             stats = self.neo4j_kg.get_stats()
-            if stats.get("connected") and stats.get("food_count", 0) == 0:
-                print("Importing data to Neo4j...")
-                self.neo4j_kg.import_from_data_processor(self.foods)
-            elif stats.get("connected"):
-                print(f"Neo4j connected with {stats['food_count']} foods")
+            if stats.get("connected"):
+                if stats.get("food_count", 0) < 1000:
+                    print(f"Neo4j has only {stats.get('food_count', 0)} foods, reimporting...")
+                    self.neo4j_kg.import_from_integrated_data(str(integrated_file))
+                else:
+                    print(f"Neo4j connected with {stats['food_count']} foods")
+            else:
+                print("Neo4j not connected")
+                self.neo4j_kg = None
         except Exception as e:
             print(f"Neo4j initialization failed: {e}")
             self.neo4j_kg = None
@@ -310,27 +337,52 @@ class QAEngine:
                 cuisine_type = food.get("cuisine_type", "家常菜")
                 
                 if steps:
-                    steps_text = "\n".join([f"{s.get('step', i+1)}. {s.get('content', '')}" for i, s in enumerate(steps[:10])])
-                    answer = f"【{food_name}】\n\n菜系：{cuisine_type}\n\n主要食材：{', '.join(ingredients) if ingredients else '未知'}\n\n做法步骤：\n{steps_text}"
-                    if len(steps) > 10:
-                        answer += f"\n... (共{len(steps)}步)"
-                    return AnswerResult(
-                        answer=answer,
-                        confidence=0.9,
-                        question_type="cooking_method",
-                        related_foods=[{"name": food_name, "cuisine": cuisine_type, "steps_count": len(steps)}],
-                        reasoning="从整合数据中获取详细做法步骤",
-                        source="integrated_data"
-                    )
-                else:
-                    return AnswerResult(
-                        answer=f"{food_name}是一道{cuisine_type}菜品，主要食材包括{', '.join(ingredients) if ingredients else '未知'}。暂无详细做法步骤。",
-                        confidence=0.7,
-                        question_type="cooking_method",
-                        related_foods=[{"name": food_name, "cuisine": cuisine_type}],
-                        reasoning="从整合数据中获取菜品基本信息",
-                        source="integrated_data"
-                    )
+                    import ast
+                    steps_list = []
+                    if isinstance(steps, str):
+                        try:
+                            steps_list = ast.literal_eval(steps)
+                            if not isinstance(steps_list, list):
+                                steps_list = []
+                        except:
+                            steps_list = []
+                    elif isinstance(steps, list):
+                        steps_list = steps
+                    
+                    if steps_list:
+                        steps_text_parts = []
+                        for i, s in enumerate(steps_list[:10]):
+                            if isinstance(s, dict):
+                                step_num = s.get('step', i+1)
+                                content = s.get('content', '')
+                            elif isinstance(s, str):
+                                step_num = i + 1
+                                content = s
+                            else:
+                                continue
+                            steps_text_parts.append(f"{step_num}. {content}")
+                        
+                        steps_text = "\n".join(steps_text_parts)
+                        answer = f"【{food_name}】\n\n菜系：{cuisine_type}\n\n主要食材：{', '.join(ingredients) if ingredients else '未知'}\n\n做法步骤：\n{steps_text}"
+                        if len(steps_list) > 10:
+                            answer += f"\n... (共{len(steps_list)}步)"
+                        return AnswerResult(
+                            answer=answer,
+                            confidence=0.9,
+                            question_type="cooking_method",
+                            related_foods=[{"name": food_name, "cuisine": cuisine_type, "steps_count": len(steps_list)}],
+                            reasoning="从Neo4j知识图谱中获取详细做法步骤" if self.neo4j_kg else "从整合数据中获取详细做法步骤",
+                            source="neo4j_knowledge_graph" if self.neo4j_kg else "integrated_data"
+                        )
+                
+                return AnswerResult(
+                    answer=f"{food_name}是一道{cuisine_type}菜品，主要食材包括{', '.join(ingredients) if ingredients else '未知'}。暂无详细做法步骤。",
+                    confidence=0.7,
+                    question_type="cooking_method",
+                    related_foods=[{"name": food_name, "cuisine": cuisine_type}],
+                    reasoning="从Neo4j知识图谱中获取菜品基本信息" if self.neo4j_kg else "从整合数据中获取菜品基本信息",
+                    source="neo4j_knowledge_graph" if self.neo4j_kg else "integrated_data"
+                )
         
         text_embedding = self.clip.extract_text_features(question)
         results = self.vector_search.search(text_embedding, top_k=3)
@@ -384,8 +436,8 @@ class QAEngine:
                     confidence=0.7,
                     question_type="flavor",
                     related_foods=[{"name": food_name, "cuisine": cuisine_type}],
-                    reasoning="根据菜系和烹饪方式推断风味特点",
-                    source="integrated_data"
+                    reasoning="从Neo4j知识图谱中查询菜品风味信息" if self.neo4j_kg else "根据菜系和烹饪方式推断风味特点",
+                    source="neo4j_knowledge_graph" if self.neo4j_kg else "integrated_data"
                 )
         
         return AnswerResult(
@@ -424,8 +476,8 @@ class QAEngine:
                     confidence=0.85,
                     question_type="region",
                     related_foods=[{"name": food_name, "cuisine": cuisine_type, "region": region}],
-                    reasoning="从整合数据中查询菜品所属菜系和地区",
-                    source="integrated_data"
+                    reasoning="从Neo4j知识图谱中查询菜品所属菜系和地区" if self.neo4j_kg else "从整合数据中查询菜品所属菜系和地区",
+                    source="neo4j_knowledge_graph" if self.neo4j_kg else "integrated_data"
                 )
         
         return AnswerResult(
@@ -442,13 +494,23 @@ class QAEngine:
         preferred_cuisines = profile.get("preferred_cuisines", [])
         
         recommended_foods = []
-        for cuisine in preferred_cuisines:
-            foods = self.kg.query_foods_by_cuisine(cuisine)
-            for food in foods[:3]:
-                recommended_foods.append({
-                    "name": food.properties.get("name", ""),
-                    "cuisine": cuisine
-                })
+        
+        if self.neo4j_kg:
+            for cuisine in preferred_cuisines:
+                foods = self.neo4j_kg.get_foods_by_cuisine(cuisine, limit=3)
+                for food in foods:
+                    recommended_foods.append({
+                        "name": food.get("name", ""),
+                        "cuisine": cuisine
+                    })
+        elif self.kg:
+            for cuisine in preferred_cuisines:
+                foods = self.kg.query_foods_by_cuisine(cuisine)
+                for food in foods[:3]:
+                    recommended_foods.append({
+                        "name": food.properties.get("name", ""),
+                        "cuisine": cuisine
+                    })
         
         if recommended_foods:
             food_names = [f["name"] for f in recommended_foods[:5]]

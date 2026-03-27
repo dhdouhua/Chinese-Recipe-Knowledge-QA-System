@@ -1,5 +1,6 @@
 from typing import List, Dict, Optional
 from neo4j import GraphDatabase
+import json
 import config
 
 
@@ -44,19 +45,39 @@ class Neo4jKnowledgeGraph:
             session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (f:Food) REQUIRE f.id IS UNIQUE")
             session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (c:Cuisine) REQUIRE c.name IS UNIQUE")
             session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (i:Ingredient) REQUIRE i.name IS UNIQUE")
+            session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (r:Region) REQUIRE r.name IS UNIQUE")
+            session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (fl:Flavor) REQUIRE fl.name IS UNIQUE")
+            session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (cm:CookingMethod) REQUIRE cm.name IS UNIQUE")
         print("Constraints created")
         return True
     
     def add_food(self, food_id: str, name: str, cuisine_type: str, 
-                 main_ingredients: List[str] = None):
+                 main_ingredients: List[str] = None, description: str = None,
+                 cooking_method: str = None, difficulty: str = None,
+                 cooking_time: str = None, steps: List[Dict] = None,
+                 flavor: str = None, region: str = None, tags: List[str] = None):
         if not self.driver:
             return False
         
         with self.driver.session() as session:
             session.run("""
                 MERGE (f:Food {id: $food_id})
-                SET f.name = $name, f.cuisine_type = $cuisine_type
-            """, food_id=food_id, name=name, cuisine_type=cuisine_type)
+                SET f.name = $name, 
+                    f.cuisine_type = $cuisine_type,
+                    f.description = $description,
+                    f.cooking_method = $cooking_method,
+                    f.difficulty = $difficulty,
+                    f.cooking_time = $cooking_time,
+                    f.flavor = $flavor,
+                    f.region = $region,
+                    f.steps = $steps,
+                    f.tags = $tags
+            """, food_id=food_id, name=name, cuisine_type=cuisine_type,
+                 description=description, cooking_method=cooking_method,
+                 difficulty=difficulty, cooking_time=cooking_time,
+                 flavor=flavor, region=region, 
+                 steps=[json.dumps(s, ensure_ascii=False) if isinstance(s, dict) else str(s) for s in (steps or [])],
+                 tags=tags or [])
             
             session.run("""
                 MERGE (c:Cuisine {name: $cuisine})
@@ -66,11 +87,33 @@ class Neo4jKnowledgeGraph:
             
             if main_ingredients:
                 for ingredient in main_ingredients:
-                    session.run("""
-                        MERGE (i:Ingredient {name: $ingredient})
-                        MERGE (f:Food {id: $food_id})
-                        MERGE (f)-[:CONTAINS]->(i)
-                    """, ingredient=ingredient, food_id=food_id)
+                    if ingredient and len(ingredient.strip()) > 1:
+                        session.run("""
+                            MERGE (i:Ingredient {name: $ingredient})
+                            MERGE (f:Food {id: $food_id})
+                            MERGE (f)-[:CONTAINS]->(i)
+                        """, ingredient=ingredient.strip(), food_id=food_id)
+            
+            if region:
+                session.run("""
+                    MERGE (r:Region {name: $region})
+                    MERGE (f:Food {id: $food_id})
+                    MERGE (f)-[:ORIGINATES_FROM]->(r)
+                """, region=region, food_id=food_id)
+            
+            if flavor:
+                session.run("""
+                    MERGE (fl:Flavor {name: $flavor})
+                    MERGE (f:Food {id: $food_id})
+                    MERGE (f)-[:HAS_FLAVOR]->(fl)
+                """, flavor=flavor, food_id=food_id)
+            
+            if cooking_method:
+                session.run("""
+                    MERGE (cm:CookingMethod {name: $cooking_method})
+                    MERGE (f:Food {id: $food_id})
+                    MERGE (f)-[:COOKED_BY]->(cm)
+                """, cooking_method=cooking_method, food_id=food_id)
         
         return True
     
@@ -112,6 +155,59 @@ class Neo4jKnowledgeGraph:
                 RETURN i.name as ingredient
             """, name=food_name)
             return [record["ingredient"] for record in result]
+    
+    def get_food_full_info(self, food_name: str) -> Optional[Dict]:
+        if not self.driver:
+            return None
+        
+        with self.driver.session() as session:
+            result = session.run("""
+                MATCH (f:Food {name: $name})
+                RETURN f.id as id, f.name as name, f.cuisine_type as cuisine_type,
+                       f.description as description, f.cooking_method as cooking_method,
+                       f.difficulty as difficulty, f.cooking_time as cooking_time,
+                       f.flavor as flavor, f.region as region, f.steps as steps, f.tags as tags
+            """, name=food_name)
+            record = result.single()
+            if record:
+                food_info = dict(record)
+                food_info["main_ingredients"] = self.get_food_ingredients(food_name)
+                return food_info
+        return None
+    
+    def get_food_steps(self, food_name: str) -> List[Dict]:
+        if not self.driver:
+            return []
+        
+        with self.driver.session() as session:
+            result = session.run("""
+                MATCH (f:Food {name: $name})
+                RETURN f.steps as steps
+            """, name=food_name)
+            record = result.single()
+            if record and record["steps"]:
+                steps = record["steps"]
+                if isinstance(steps, list):
+                    parsed_steps = []
+                    for step in steps:
+                        if isinstance(step, dict):
+                            parsed_steps.append(step)
+                        elif isinstance(step, str):
+                            try:
+                                parsed = json.loads(step)
+                                if isinstance(parsed, dict):
+                                    parsed_steps.append(parsed)
+                                else:
+                                    parsed_steps.append({"content": step})
+                            except (json.JSONDecodeError, TypeError):
+                                parsed_steps.append({"content": step})
+                    return parsed_steps
+                elif isinstance(steps, str):
+                    try:
+                        return json.loads(steps)
+                    except (json.JSONDecodeError, TypeError):
+                        return [{"content": steps}]
+        return []
     
     def get_foods_by_cuisine(self, cuisine: str, limit: int = 20) -> List[Dict]:
         if not self.driver:
@@ -401,6 +497,50 @@ class Neo4jKnowledgeGraph:
                 print(f"  Imported {count} foods...")
         
         print(f"Import completed: {count} foods")
+        return True
+    
+    def import_from_integrated_data(self, file_path: str = "integrated_data/foods_integrated.json"):
+        if not self.driver:
+            print("No Neo4j connection")
+            return False
+        
+        import json
+        from pathlib import Path
+        
+        if not Path(file_path).exists():
+            print(f"File not found: {file_path}")
+            return False
+        
+        print("Importing integrated data to Neo4j...")
+        self.clear_database()
+        self.create_constraints()
+        
+        with open(file_path, 'r', encoding='utf-8') as f:
+            foods_data = json.load(f)
+        
+        count = 0
+        for food in foods_data:
+            self.add_food(
+                food_id=food.get("food_id", f"food_{count}"),
+                name=food.get("food_name", ""),
+                cuisine_type=food.get("cuisine_type", "家常菜"),
+                main_ingredients=food.get("main_ingredients", []),
+                description=food.get("description"),
+                cooking_method=food.get("cooking_method"),
+                difficulty=food.get("difficulty"),
+                cooking_time=food.get("cooking_time"),
+                steps=food.get("steps"),
+                flavor=food.get("flavor"),
+                region=food.get("region"),
+                tags=food.get("tags")
+            )
+            count += 1
+            if count % 500 == 0:
+                print(f"  Imported {count} foods...")
+        
+        stats = self.get_stats()
+        print(f"Import completed: {count} foods")
+        print(f"Stats: {stats}")
         return True
 
 
